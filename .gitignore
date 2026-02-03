@@ -1,0 +1,8 @@
+.DS_Store
+.idea
+.vscode
+
+logs/
+printers.txt
+template-image.jpg
+*.exe

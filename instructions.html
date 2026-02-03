@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Auto-Print — Windows Daily Scheduler Setup</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        background-color: #f7f7f7;
+        color: #222;
+        line-height: 1.6;
+        padding: 30px;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: auto;
+        background: #ffffff;
+        padding: 30px 40px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      h1,
+      h2,
+      h3 {
+        color: #1a1a1a;
+      }
+
+      h1 {
+        border-bottom: 3px solid #ddd;
+        padding-bottom: 10px;
+      }
+
+      h2 {
+        margin-top: 40px;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 6px;
+      }
+
+      code,
+      pre {
+        background: #f0f0f0;
+        padding: 6px 8px;
+        border-radius: 4px;
+        font-family: Consolas, monospace;
+      }
+
+      pre {
+        padding: 12px;
+        overflow-x: auto;
+      }
+
+      ul {
+        margin-left: 20px;
+      }
+
+      .path {
+        font-weight: bold;
+        color: #005a9e;
+      }
+
+      .important {
+        color: #b00020;
+        font-weight: bold;
+      }
+
+      .checklist li {
+        list-style: "✔  ";
+        margin-left: 10px;
+      }
+
+      .unchecked li {
+        list-style: "✖  ";
+        margin-left: 10px;
+      }
+
+      footer {
+        margin-top: 40px;
+        font-size: 0.9em;
+        color: #666;
+        border-top: 1px solid #eee;
+        padding-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>AUTO-PRINT — WINDOWS DAILY SCHEDULER SETUP</h1>
+
+      <p>
+        This application runs a daily automatic print job on Windows using
+        <strong>Windows Task Scheduler</strong>.
+      </p>
+
+      <p>
+        <strong>Target install directory:</strong><br />
+        <span class="path">C:\auto-print</span>
+      </p>
+
+      <h2>1) File Placement</h2>
+
+      <p>Place the following files in:</p>
+
+      <pre>C:\auto-print\</pre>
+
+      <p><strong>Required files:</strong></p>
+      <ul>
+        <li>autoprint.exe</li>
+        <li>printers.txt</li>
+        <li>template-image.jpg</li>
+      </ul>
+
+      <p>
+        <span class="important">All files must be in the same folder.</span
+        ><br />
+        The program resolves paths relative to the executable.
+      </p>
+
+      <h2>2) Building the Executable</h2>
+
+      <p>
+        first download and install go compiler from:
+        <a href="https://go.dev/doc/install">official setup</a>
+      </p>
+
+      <p>From the project directory, build the binary:</p>
+
+      <pre>go build -o autoprint.exe</pre>
+
+      <p>Copy the resulting executable into:</p>
+
+      <pre>C:\auto-print\</pre>
+
+      <h2>3) Open Windows Task Scheduler</h2>
+
+      <ol>
+        <li>Press <code>Win + R</code></li>
+        <li>Type <code>taskschd.msc</code></li>
+        <li>Press Enter</li>
+      </ol>
+
+      <h2>4) Create the Scheduled Task</h2>
+
+      <p>
+        In Task Scheduler, click:<br />
+        <strong>Create Task…</strong> (do <strong>not</strong> use “Create Basic
+        Task”)
+      </p>
+
+      <h3>General Tab</h3>
+      <ul class="checklist">
+        <li>Name: <strong>Daily Auto Print</strong></li>
+        <li>
+          Description: Automatically prints the daily image to all configured
+          printers
+        </li>
+        <li>Run whether user is logged on or not</li>
+        <li>Run with highest privileges</li>
+        <li>Configure for: Your Windows version</li>
+      </ul>
+
+      <h3>Triggers Tab</h3>
+      <ul>
+        <li>Begin the task: <strong>On a schedule</strong></li>
+        <li>Settings: <strong>Daily</strong></li>
+        <li>Start time: <strong>10:00:00 AM</strong></li>
+        <li>Recur every: <strong>1 day</strong></li>
+        <li>Enabled: Yes</li>
+      </ul>
+
+      <h3>Actions Tab</h3>
+
+      <p><strong>Action:</strong> Start a program</p>
+
+      <p><strong>Program/script:</strong></p>
+      <pre>C:\auto-print\autoprint.exe</pre>
+
+      <p>
+        <strong>Start in:</strong>
+        <span class="important">(IMPORTANT — DO NOT LEAVE EMPTY)</span>
+      </p>
+      <pre>C:\auto-print</pre>
+
+      <p>
+        This ensures <code>printers.txt</code> and
+        <code>template-image.jpg</code>
+        are found correctly.
+      </p>
+
+      <h3>Conditions Tab (Recommended)</h3>
+
+      <ul class="unchecked">
+        <li>Start the task only if the computer is on AC power</li>
+        <li>Stop if the computer switches to battery power</li>
+      </ul>
+
+      <h3>Settings Tab (Recommended)</h3>
+
+      <ul class="checklist">
+        <li>Allow task to be run on demand</li>
+        <li>If the task fails, restart every 5 minutes (up to 3 attempts)</li>
+      </ul>
+
+      <h2>5) Save and Test</h2>
+
+      <ol>
+        <li>Click OK</li>
+        <li>Enter your Windows password when prompted</li>
+        <li>Right-click the task and choose <strong>Run</strong></li>
+      </ol>
+
+      <p><strong>Verify:</strong></p>
+      <ul>
+        <li>Printers start printing</li>
+        <li>Log file is created</li>
+        <li>Errors (if any) appear in the log</li>
+      </ul>
+
+      <h2>Notes</h2>
+
+      <ul>
+        <li>This application is Windows-only</li>
+        <li>Do not use cron</li>
+        <li>Logs are written automatically by the application</li>
+        <li>Partial printer failures do not stop other printers</li>
+      </ul>
+
+      <footer>END OF SETUP</footer>
+    </div>
+  </body>
+</html>
